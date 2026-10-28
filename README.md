@@ -1,56 +1,55 @@
-# Welcome to your Expo app 👋
+# Ça Mord
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Ça Mord est un carnet de pêche multiplateforme (mobile et web) qui aide les pêcheurs à choisir où aller et à garder une trace de leurs sorties. L'app propose un catalogue des stations de rivière françaises, avec les espèces de poissons observées, le niveau et la température de l'eau, grâce aux données publiques Hub'Eau. Chaque utilisateur y enregistre ses prises (photo, taille, position), ses coins de pêche et ses sorties planifiées.
 
-## Get started
+## API publique
 
-1. Install dependencies
+[Hub'Eau](https://hubeau.eaufrance.fr), la plateforme publique française des données sur l'eau. Elle est gratuite, sans clé et sans inscription.
 
-   ```bash
-   npm install
-   ```
+- **API principale (catalogue)** : Hub'Eau Poisson, état piscicole des rivières. [Documentation](https://hubeau.eaufrance.fr/page/api-poisson)
+- **API complémentaires (détail d'une station)** :
+  - Hydrométrie : [documentation](https://hubeau.eaufrance.fr/page/api-hydrometrie)
+  - Température des cours d'eau : [documentation](https://hubeau.eaufrance.fr/page/api-temperature-continu)
 
-2. Start the app
+> L'URL de base exacte des endpoints (stations, observations…) reste à confirmer sur les pages de documentation.
 
-   ```bash
-   npx expo start
-   ```
+## Équipe
 
-In the output, you'll find options to open the app in a
+| Prénom et nom    | Compte GitHub |
+| ---------------- | ------------- |
+| Hugo CHICHKINE   | [ToxZeus](https://github.com/ToxZeus) (propriétaire du dépôt) |
+| Johan LEDOUX     | [johanldx](https://github.com/johanldx) |
+| Quentin BONHOURE | [zennomz](https://github.com/zennomz) |
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Répartition des parties
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+| Partie | Propriétaire     | Contenu                                              | CRUD Firebase |
+| ------ | ---------------- | ---------------------------------------------------- | ------------- |
+| A      | Johan LEDOUX     | Catalogue : modèle, service, hooks, vues             | `spots` (coins de pêche, créés depuis une station du catalogue) |
+| B      | Hugo CHICHKINE   | Navigation et compte                                 | `catches` (prises, la première collection) |
+| C      | Quentin BONHOURE | Données partagées : Context et composant qui le lit  | `trips` (sorties planifiées, qui lisent les spots via le Context) |
 
-## Get a fresh project
+## Architecture
 
-When you're ready, run:
+Le code suit une architecture MVC dans `src/` :
+
+- `models/` : types des entités et fonctions pures (`matchesFilters`)
+- `data/` : données locales complétant l'API
+- `services/` : appels à l'API et conversion vers nos modèles
+- `hooks/` : hooks contrôleurs (chargement, filtres, accès au Context)
+- `context/` : état global et Provider
+- `components/` : vues pures
+- `app/` : écrans et navigation (Expo Router)
+
+## Démarrer
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Vérification des types : `npx tsc --noEmit`.
 
-### Other setup steps
+## Workflow Git
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+GitHub Flow : jamais de travail direct sur `main`. Une branche par fonctionnalité (`feature/...`), des commits courts, puis une pull request relue par un autre membre avant la fusion.
