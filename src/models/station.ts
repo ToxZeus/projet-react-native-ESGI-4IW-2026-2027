@@ -3,11 +3,11 @@ import type { Species } from "@/models/catch";
 export type Station = {
   id: string;
   name: string;
-  river: string;
   department: string;
   latitude: number;
   longitude: number;
   species: Species[];
+  river?: string;
 };
 
 export type StationFilters = {
@@ -21,12 +21,12 @@ export const DEFAULT_STATION_FILTERS: StationFilters = {
 };
 
 function normalize(value: string): string {
-  return value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 }
 
 export function matchesFilters(station: Station, filters: StationFilters): boolean {
   const query = normalize(filters.search);
-  const matchesSearch = [station.name, station.river, station.department].some(
+  const matchesSearch = [station.name, station.river ?? "", station.department].some(
     (value) => normalize(value).includes(query),
   );
   const matchesSpecies =
