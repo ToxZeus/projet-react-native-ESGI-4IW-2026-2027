@@ -1,17 +1,22 @@
-import { Text, View, StyleSheet } from "react-native";
+import { Stack } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
+import StationList from "@/components/StationList";
+import { useStations } from "@/hooks/useStations";
 
 export default function Index() {
+  const { stations, filters, setFilters, isLoading, error, reload } = useStations();
+
   return (
-    <View style={styles.container}>
-      <Text>Edit src/app/index.tsx to edit this screen.</Text>
-    </View>
+    <SafeAreaView edges={["bottom", "left", "right"]} style={{ flex: 1, backgroundColor: "#f7faf7" }}>
+      <Stack.Screen options={{ title: "Ça Mord" }} />
+      <StationList
+        stations={stations}
+        filters={filters}
+        onFiltersChange={setFilters}
+        isLoading={isLoading}
+        error={error}
+        onRetry={reload}
+      />
+    </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});
