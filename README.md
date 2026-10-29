@@ -11,7 +11,7 @@
   - Hydrométrie : [documentation](https://hubeau.eaufrance.fr/page/api-hydrometrie)
   - Température des cours d'eau : [documentation](https://hubeau.eaufrance.fr/page/api-temperature-continu)
 
-> L'URL de base exacte des endpoints (stations, observations…) reste à confirmer sur les pages de documentation.
+Le catalogue appelle l'endpoint `https://hubeau.eaufrance.fr/api/v1/etat_piscicole/observations`, filtré sur les codes de taxon des espèces affichées (`code_alternatif_taxon`). L'API renvoie une ligne par poisson observé : le service les regroupe par station. Les endpoints d'hydrométrie et de température (détail d'une station) seront utilisés plus tard.
 
 ## Équipe
 
