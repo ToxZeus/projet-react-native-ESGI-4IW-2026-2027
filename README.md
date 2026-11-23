@@ -41,6 +41,17 @@ Le code suit une architecture MVC dans `src/` :
 - `components/` : vues pures
 - `app/` : écrans et navigation (Expo Router)
 
+## Écrans et URL
+
+| Écran                 | URL             | Fichier                          |
+| --------------------- | --------------- | -------------------------------- |
+| Catalogue (onglet)    | `/`             | `src/app/(tabs)/index.tsx`       |
+| Sorties (onglet)      | `/trips`        | `src/app/(tabs)/trips.tsx`       |
+| Détail d'une station  | `/stations/[id]` | `src/app/stations/[id].tsx`     |
+| Page introuvable      | toute autre URL | `src/app/+not-found.tsx`         |
+
+L'API utilisée est Hub'Eau (voir la section « API publique »).
+
 ## Démarrer
 
 ```bash
