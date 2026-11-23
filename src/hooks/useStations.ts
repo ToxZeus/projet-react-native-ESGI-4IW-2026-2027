@@ -9,27 +9,29 @@ export type StationsState =
 
 export function useStations() {
   const [state, setState] = useState<StationsState>({ status: "loading" });
-
-  const load = useCallback(async (isActive: () => boolean) => {
-    setState({ status: "loading" });
-    try {
-      const stations = await fetchStations();
-      if (isActive()) setState({ status: "success", stations });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Erreur inconnue";
-      if (isActive()) setState({ status: "error", message });
-    }
-  }, []);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
-    void load(() => active);
+
+    fetchStations()
+      .then((stations) => {
+        if (active) setState({ status: "success", stations });
+      })
+      .catch((error: unknown) => {
+        const message = error instanceof Error ? error.message : "Erreur inconnue";
+        if (active) setState({ status: "error", message });
+      });
+
     return () => {
       active = false;
     };
-  }, [load]);
+  }, [attempt]);
 
-  const reload = useCallback(() => void load(() => true), [load]);
+  const reload = useCallback(() => {
+    setState({ status: "loading" });
+    setAttempt((value) => value + 1);
+  }, []);
 
   return { state, reload };
 }
