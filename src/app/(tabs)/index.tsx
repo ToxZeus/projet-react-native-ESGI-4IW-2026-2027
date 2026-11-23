@@ -1,4 +1,3 @@
-import { Stack } from "expo-router";
 import { FlatList, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import StationCard from "@/components/StationCard";
@@ -50,8 +49,7 @@ export default function Index() {
     );
 
   return (
-    <SafeAreaView edges={["bottom", "left", "right"]} style={styles.screen}>
-      <Stack.Screen options={{ title: "Ça Mord" }} />
+    <SafeAreaView edges={["left", "right"]} style={styles.screen}>
       <FlatList
         key={columns}
         numColumns={columns}
