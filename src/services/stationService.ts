@@ -28,6 +28,7 @@ type ObservationRow = {
 
 type ObservationsResponse = {
   data: ObservationRow[];
+  next: string | null;
 };
 
 // L'API renvoie une ligne par poisson observé : on regroupe par station.
@@ -60,12 +61,14 @@ function toStations(rows: ObservationRow[]): Station[] {
   return [...stations.values()].sort((a, b) => a.name.localeCompare(b.name, "fr"));
 }
 
-export async function fetchStations(): Promise<Station[]> {
+async function fetchObservations(stationId?: string, page = 1): Promise<ObservationsResponse> {
   const params = new URLSearchParams({
     code_alternatif_taxon: Object.keys(TAXON_TO_SPECIES).join(","),
     fields: FIELDS.join(","),
     size: String(MAX_ROWS),
+    page: String(page),
   });
+  if (stationId !== undefined) params.set("code_station", stationId);
 
   const response = await fetch(`${OBSERVATIONS_URL}?${params}`);
   if (!response.ok) {
@@ -73,5 +76,28 @@ export async function fetchStations(): Promise<Station[]> {
   }
 
   const body: ObservationsResponse = await response.json();
+  return body;
+}
+
+export async function fetchStations(): Promise<Station[]> {
+  const body = await fetchObservations();
   return toStations(body.data);
+}
+
+export async function fetchStation(id: string): Promise<Station | undefined> {
+  const stationId = id.trim();
+  if (!stationId) return undefined;
+
+  const rows: ObservationRow[] = [];
+  let page = 1;
+  let body: ObservationsResponse;
+
+  // Une station peut avoir plusieurs pages d'observations et plusieurs espèces.
+  do {
+    body = await fetchObservations(stationId, page);
+    rows.push(...body.data);
+    page += 1;
+  } while (body.next);
+
+  return toStations(rows).find((station) => station.id === stationId);
 }
