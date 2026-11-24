@@ -1,3 +1,4 @@
+import { Link } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Station } from "@/models/station";
 import { colors } from "@/components/theme";
@@ -10,10 +11,19 @@ type Props = {
 export default function StationCard({ station, onPlanTrip }: Props) {
   return (
     <View style={styles.card}>
-      <Text accessibilityRole="header" style={styles.name}>{station.name}</Text>
-      {station.river && <Text style={styles.river}>{station.river}</Text>}
-      <Text style={styles.department}>{station.department}</Text>
-      <Text style={styles.species}>Espèces : {station.species.join(", ")}</Text>
+      <Link href={{ pathname: "/stations/[id]", params: { id: station.id } }} asChild>
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={`Voir le détail de ${station.name}`}
+          style={({ pressed }) => [styles.details, pressed && styles.pressed]}
+        >
+          <Text accessibilityRole="header" style={styles.name}>{station.name}</Text>
+          {station.river && <Text style={styles.river}>{station.river}</Text>}
+          <Text style={styles.department}>{station.department}</Text>
+          <Text style={styles.species}>Espèces : {station.species.join(", ")}</Text>
+          <Text style={styles.detailLabel}>Voir le détail</Text>
+        </Pressable>
+      </Link>
       <Pressable
         accessibilityRole="button"
         onPress={() => onPlanTrip(station)}
@@ -35,6 +45,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
+  details: { gap: 4, minHeight: 44 },
+  detailLabel: { marginTop: 8, fontSize: 14, fontWeight: "600", color: colors.accent, textDecorationLine: "underline" },
   name: { fontSize: 18, fontWeight: "600", color: colors.text },
   river: { fontSize: 15, fontWeight: "500", color: colors.text },
   department: { fontSize: 14, color: colors.secondary },
