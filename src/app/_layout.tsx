@@ -7,8 +7,11 @@ export const unstable_settings = { anchor: "(tabs)" };
 export default function RootLayout() {
   return (
     <TripsProvider>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack screenOptions={{ headerTransparent: false }}>
+        <Stack.Screen
+          name="(tabs)"
+          options={{ headerShown: false, title: "" }}
+        />
         <Stack.Screen name="stations/[id]" options={{ title: "Station" }} />
       </Stack>
     </TripsProvider>
