@@ -18,6 +18,9 @@ export type Catch = {
   photoUri?: string;
 };
 
+// Ce que l'utilisateur saisit : tout sauf l'identifiant, attribué par Firestore.
+export type CatchInput = Omit<Catch, "id">;
+
 export type CatchFilters = {
   search: string;
   species: Species | "all";
