@@ -23,6 +23,15 @@ export default function TabsLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="account"
+        options={{
+          title: "Compte",
+          tabBarIcon: ({ focused, size }) => (
+            <Ionicons name="person-outline" size={size} color={focused ? colors.accent : colors.secondary} />
+          ),
+        }}
+      />
     </Tabs>
   );
 }
