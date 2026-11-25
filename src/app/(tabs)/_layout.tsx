@@ -15,11 +15,29 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="catches"
+        options={{
+          title: "Prises",
+          tabBarIcon: ({ focused, size }) => (
+            <Ionicons name="trophy-outline" size={size} color={focused ? colors.accent : colors.secondary} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="trips"
         options={{
           title: "Sorties",
           tabBarIcon: ({ focused, size }) => (
             <Ionicons name="calendar-outline" size={size} color={focused ? colors.accent : colors.secondary} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="account"
+        options={{
+          title: "Compte",
+          tabBarIcon: ({ focused, size }) => (
+            <Ionicons name="person-outline" size={size} color={focused ? colors.accent : colors.secondary} />
           ),
         }}
       />

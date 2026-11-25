@@ -43,14 +43,47 @@ Le code suit une architecture MVC dans `src/` :
 
 ## Écrans et URL
 
-| Écran                 | URL             | Fichier                          |
-| --------------------- | --------------- | -------------------------------- |
-| Catalogue (onglet)    | `/`             | `src/app/(tabs)/index.tsx`       |
-| Sorties (onglet)      | `/trips`        | `src/app/(tabs)/trips.tsx`       |
-| Détail d'une station  | `/stations/[id]` | `src/app/stations/[id].tsx`     |
-| Page introuvable      | toute autre URL | `src/app/+not-found.tsx`         |
+| Écran                 | URL             | Fichier                          | Accès |
+| --------------------- | --------------- | -------------------------------- | ----- |
+| Connexion             | `/sign-in`      | `src/app/(auth)/sign-in.tsx`     | visiteur |
+| Inscription           | `/sign-up`      | `src/app/(auth)/sign-up.tsx`     | visiteur |
+| Catalogue (onglet)    | `/`             | `src/app/(tabs)/index.tsx`       | connecté |
+| Prises (onglet)       | `/catches`      | `src/app/(tabs)/catches.tsx`     | connecté |
+| Sorties (onglet)      | `/trips`        | `src/app/(tabs)/trips.tsx`       | connecté |
+| Compte (onglet)       | `/account`      | `src/app/(tabs)/account.tsx`     | connecté |
+| Détail d'une station  | `/stations/[id]` | `src/app/stations/[id].tsx`     | connecté |
+| Nouvelle prise        | `/catches/new`  | `src/app/catches/new.tsx`        | connecté |
+| Modifier une prise    | `/catches/[id]` | `src/app/catches/[id].tsx`       | connecté |
+| Page introuvable      | toute autre URL | `src/app/+not-found.tsx`         | tous |
 
 L'API utilisée est Hub'Eau (voir la section « API publique »).
+
+## Authentification
+
+Firebase Auth, par e-mail et mot de passe (`src/services/auth-service.ts`). L'`AuthProvider` (`src/context/AuthContext.tsx`) écoute la session et expose l'utilisateur connecté avec `useAuth()`. Dans `src/app/_layout.tsx`, `Stack.Protected` réserve les onglets et les détails aux utilisateurs connectés, et la connexion et l'inscription aux visiteurs. Sur mobile, la session est gardée dans AsyncStorage : elle reste ouverte après un redémarrage.
+
+## Collections Firestore
+
+Les données de chaque utilisateur sont rangées sous son identifiant : chacun ne voit que les siennes. Les règles de sécurité sont dans `firestore.rules`, identiques à celles publiées dans la console.
+
+### `users/{uid}/catches` : les prises
+
+Lue en temps réel (`onSnapshot`).
+
+| Champ       | Type      | Contrainte |
+| ----------- | --------- | ---------- |
+| `species`   | string    | `brochet`, `truite`, `carpe`, `perche`, `sandre` ou `silure` |
+| `lengthCm`  | number    | entre 0 (exclu) et 300 |
+| `weightKg`  | number    | facultatif, entre 0 (exclu) et 200 |
+| `caughtAt`  | timestamp | date de la prise |
+| `spotName`  | string    | de 1 à 100 caractères |
+| `latitude`  | number    | entre -90 et 90 |
+| `longitude` | number    | entre -180 et 180 |
+| `photoUri`  | string    | facultatif, 500 caractères au plus |
+
+## Qui a fait quoi (TP4)
+
+- **Hugo CHICHKINE** : authentification (modèle, service, Context, `useAuth`, écrans de connexion et d'inscription, `Stack.Protected`, onglet Compte) et CRUD des prises (`catches`) : service, hook temps réel, écrans et règles de sécurité.
 
 ## Démarrer
 

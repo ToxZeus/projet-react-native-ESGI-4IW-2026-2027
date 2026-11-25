@@ -1,0 +1,32 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Vrai si l'utilisateur connecté est le propriétaire des données de users/{userId}.
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // Prises : users/{userId}/catches/{catchId} (Hugo)
+    function isValidCatch(data) {
+      return data.keys().hasAll(['species', 'lengthCm', 'caughtAt', 'spotName', 'latitude', 'longitude'])
+        && data.keys().hasOnly(['species', 'lengthCm', 'caughtAt', 'spotName', 'latitude', 'longitude', 'weightKg', 'photoUri'])
+        && data.species in ['brochet', 'truite', 'carpe', 'perche', 'sandre', 'silure']
+        && data.lengthCm is number && data.lengthCm > 0 && data.lengthCm <= 300
+        && data.caughtAt is timestamp
+        && data.spotName is string && data.spotName.size() > 0 && data.spotName.size() <= 100
+        && data.latitude is number && data.latitude >= -90 && data.latitude <= 90
+        && data.longitude is number && data.longitude >= -180 && data.longitude <= 180
+        && (!('weightKg' in data) || (data.weightKg is number && data.weightKg > 0 && data.weightKg <= 200))
+        && (!('photoUri' in data) || (data.photoUri is string && data.photoUri.size() <= 500));
+    }
+
+    match /users/{userId}/catches/{catchId} {
+      allow read, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isValidCatch(request.resource.data);
+    }
+
+    // Aucune autre règle : tout le reste est refusé.
+  }
+}
