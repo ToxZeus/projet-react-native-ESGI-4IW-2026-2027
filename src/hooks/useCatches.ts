@@ -4,7 +4,7 @@ import type { Catch, CatchInput } from "@/models/catch";
 import {
   createCatch,
   deleteCatch,
-  fetchCatches,
+  subscribeToCatches,
   toCatchMessage,
   updateCatch,
 } from "@/services/catchService";
@@ -20,21 +20,15 @@ export function useCatches() {
   const [state, setState] = useState<CatchesState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
 
+  // S'abonne au montage (et à chaque réessai), se désabonne au démontage.
   useEffect(() => {
     if (!uid) return;
-    let active = true;
 
-    fetchCatches(uid)
-      .then((catches) => {
-        if (active) setState({ status: "success", catches });
-      })
-      .catch((error: unknown) => {
-        if (active) setState({ status: "error", message: toCatchMessage(error) });
-      });
-
-    return () => {
-      active = false;
-    };
+    return subscribeToCatches(
+      uid,
+      (catches) => setState({ status: "success", catches }),
+      (message) => setState({ status: "error", message }),
+    );
   }, [uid, attempt]);
 
   const reload = useCallback(() => {
@@ -42,14 +36,13 @@ export function useCatches() {
     setAttempt((value) => value + 1);
   }, []);
 
-  // Exécute une écriture puis relit la liste sans repasser par le chargement.
+  // Exécute une écriture : l'abonnement met la liste à jour tout seul.
   // Renvoie un message lisible si l'écriture échoue, undefined sinon.
   const write = useCallback(
     async (action: (uid: string) => Promise<unknown>): Promise<string | undefined> => {
       if (!uid) return "Vous devez être connecté.";
       try {
         await action(uid);
-        setAttempt((value) => value + 1);
         return undefined;
       } catch (error) {
         return toCatchMessage(error);

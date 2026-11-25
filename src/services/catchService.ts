@@ -4,7 +4,7 @@ import {
   collection,
   deleteDoc,
   doc,
-  getDocs,
+  onSnapshot,
   orderBy,
   query,
   setDoc,
@@ -61,9 +61,18 @@ function toDocument(input: CatchInput): CatchDocument {
   return document;
 }
 
-export async function fetchCatches(uid: string): Promise<Catch[]> {
-  const snapshot = await getDocs(query(catchesCollection(uid), orderBy("caughtAt", "desc")));
-  return snapshot.docs.map(toCatch);
+// Lecture en temps réel : onChange est rappelé à chaque modification de la collection.
+// Renvoie la fonction qui arrête l'écoute.
+export function subscribeToCatches(
+  uid: string,
+  onChange: (catches: Catch[]) => void,
+  onError: (message: string) => void,
+): () => void {
+  return onSnapshot(
+    query(catchesCollection(uid), orderBy("caughtAt", "desc")),
+    (snapshot) => onChange(snapshot.docs.map(toCatch)),
+    (error) => onError(toCatchMessage(error)),
+  );
 }
 
 export async function createCatch(uid: string, input: CatchInput): Promise<string> {
