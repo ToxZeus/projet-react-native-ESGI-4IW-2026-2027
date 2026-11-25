@@ -1,0 +1,78 @@
+import { Link } from "expo-router";
+import { useState } from "react";
+import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import CatchCard from "@/components/CatchCard";
+import StatusMessage from "@/components/StatusMessage";
+import { colors } from "@/components/theme";
+import { useCatches } from "@/hooks/useCatches";
+import type { Catch } from "@/models/catch";
+
+const NO_CATCHES: Catch[] = [];
+
+export default function Catches() {
+  const { state, reload, removeCatch } = useCatches();
+  const [deleteError, setDeleteError] = useState<string>();
+
+  const handleDelete = async (id: string) => {
+    setDeleteError(await removeCatch(id));
+  };
+
+  const empty =
+    state.status === "loading" ? (
+      <StatusMessage loading message="Chargement de vos prises…" />
+    ) : state.status === "error" ? (
+      <StatusMessage message={state.message} actionLabel="Réessayer" onAction={reload} />
+    ) : (
+      <StatusMessage message="Aucune prise enregistrée pour le moment." />
+    );
+
+  return (
+    <SafeAreaView edges={["left", "right"]} style={styles.screen}>
+      <FlatList
+        data={state.status === "success" ? state.catches : NO_CATCHES}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.content}
+        ItemSeparatorComponent={Separator}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <Text accessibilityRole="header" style={styles.title}>Mes prises</Text>
+            <Link href="/catches/new" asChild>
+              <Pressable
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
+              >
+                <Text style={styles.addButtonText}>Ajouter une prise</Text>
+              </Pressable>
+            </Link>
+            {deleteError && (
+              <Text accessibilityLiveRegion="polite" style={styles.error}>{deleteError}</Text>
+            )}
+          </View>
+        }
+        ListEmptyComponent={empty}
+        renderItem={({ item }) => <CatchCard item={item} onDelete={handleDelete} />}
+      />
+    </SafeAreaView>
+  );
+}
+
+const Separator = () => <View style={styles.separator} />;
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
+  content: { width: "100%", maxWidth: 720, alignSelf: "center", padding: 20, paddingBottom: 32 },
+  header: { gap: 12, paddingBottom: 16 },
+  title: { fontSize: 28, fontWeight: "700", color: colors.text },
+  addButton: {
+    minHeight: 48,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 8,
+    backgroundColor: colors.accent,
+  },
+  addButtonText: { fontSize: 16, fontWeight: "600", color: colors.surface },
+  error: { fontSize: 14, lineHeight: 20, color: "#b3261e" },
+  separator: { height: 12 },
+  pressed: { opacity: 0.7 },
+});
