@@ -1,4 +1,4 @@
-import { Link } from "expo-router";
+import { router } from "expo-router";
 import { useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -37,14 +37,14 @@ export default function Catches() {
         ListHeaderComponent={
           <View style={styles.header}>
             <Text accessibilityRole="header" style={styles.title}>Mes prises</Text>
-            <Link href="/catches/new" asChild>
-              <Pressable
-                accessibilityRole="button"
-                style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
-              >
-                <Text style={styles.addButtonText}>Ajouter une prise</Text>
-              </Pressable>
-            </Link>
+            {/* Pas de <Link asChild> : il perd le style d'un Pressable donné sous forme de fonction. */}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push("/catches/new")}
+              style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
+            >
+              <Text style={styles.addButtonText}>Ajouter une prise</Text>
+            </Pressable>
             {deleteError && (
               <Text accessibilityLiveRegion="polite" style={styles.error}>{deleteError}</Text>
             )}

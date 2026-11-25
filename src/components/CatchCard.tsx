@@ -1,4 +1,4 @@
-import { Link } from "expo-router";
+import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "@/components/theme";
 import type { Catch } from "@/models/catch";
@@ -13,21 +13,21 @@ const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
 export default function CatchCard({ item, onDelete }: Props) {
   return (
     <View style={styles.card}>
-      <Link href={{ pathname: "/catches/[id]", params: { id: item.id } }} asChild>
-        <Pressable
-          accessibilityRole="link"
-          accessibilityLabel={`Modifier la prise : ${item.species}, ${item.lengthCm} cm`}
-          style={({ pressed }) => [styles.details, pressed && styles.pressed]}
-        >
-          <Text accessibilityRole="header" style={styles.species}>{item.species}</Text>
-          <Text style={styles.size}>
-            {item.lengthCm} cm{item.weightKg !== undefined ? ` · ${item.weightKg} kg` : ""}
-          </Text>
-          <Text style={styles.spot}>{item.spotName}</Text>
-          <Text style={styles.date}>{dateFormat.format(new Date(item.caughtAt))}</Text>
-          <Text style={styles.editLabel}>Modifier</Text>
-        </Pressable>
-      </Link>
+      {/* Pas de <Link asChild> : il perd le style d'un Pressable donné sous forme de fonction. */}
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={`Modifier la prise : ${item.species}, ${item.lengthCm} cm`}
+        onPress={() => router.push({ pathname: "/catches/[id]", params: { id: item.id } })}
+        style={({ pressed }) => [styles.details, pressed && styles.pressed]}
+      >
+        <Text accessibilityRole="header" style={styles.species}>{item.species}</Text>
+        <Text style={styles.size}>
+          {item.lengthCm} cm{item.weightKg !== undefined ? ` · ${item.weightKg} kg` : ""}
+        </Text>
+        <Text style={styles.spot}>{item.spotName}</Text>
+        <Text style={styles.date}>{dateFormat.format(new Date(item.caughtAt))}</Text>
+        <Text style={styles.editLabel}>Modifier</Text>
+      </Pressable>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Supprimer la prise : ${item.species}, ${item.lengthCm} cm`}
