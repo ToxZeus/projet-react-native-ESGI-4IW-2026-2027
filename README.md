@@ -54,6 +54,8 @@ Le code suit une architecture MVC dans `src/` :
 | Détail d'une station  | `/stations/[id]` | `src/app/stations/[id].tsx`     | connecté |
 | Nouvelle prise        | `/catches/new`  | `src/app/catches/new.tsx`        | connecté |
 | Modifier une prise    | `/catches/[id]` | `src/app/catches/[id].tsx`       | connecté |
+| Nouvelle sortie       | `/trips/new`   | `src/app/trips/new.tsx`          | connecté |
+| Modifier une sortie   | `/trips/[id]`  | `src/app/trips/[id].tsx`         | connecté |
 | Page introuvable      | toute autre URL | `src/app/+not-found.tsx`         | tous |
 
 L'API utilisée est Hub'Eau (voir la section « API publique »).
@@ -62,9 +64,16 @@ L'API utilisée est Hub'Eau (voir la section « API publique »).
 
 Firebase Auth, par e-mail et mot de passe (`src/services/auth-service.ts`). L'`AuthProvider` (`src/context/AuthContext.tsx`) écoute la session et expose l'utilisateur connecté avec `useAuth()`. Dans `src/app/_layout.tsx`, `Stack.Protected` réserve les onglets et les détails aux utilisateurs connectés, et la connexion et l'inscription aux visiteurs. Sur mobile, la session est gardée dans AsyncStorage : elle reste ouverte après un redémarrage.
 
+## Configuration Firebase
+
+1. Dans la console Firebase, invitez les membres du groupe depuis **Paramètres du projet > Utilisateurs et autorisations**. Activez aussi **E-mail/Mot de passe** dans Authentication et créez Firestore en mode production, région `eur3`.
+2. Créez une application Web dans le projet Firebase.
+3. Copiez `.env.example` vers `.env.local` (PowerShell : `Copy-Item .env.example .env.local`) et renseignez les six valeurs depuis la configuration de l'application Web.
+4. Ne partagez pas et ne committez jamais `.env.local`. Les clés `EXPO_PUBLIC_` sont intégrées dans l'application : elles identifient le projet, mais ce sont les règles Firestore qui protègent les données.
+
 ## Collections Firestore
 
-Les données de chaque utilisateur sont rangées sous son identifiant : chacun ne voit que les siennes. Les règles de sécurité sont dans `firestore.rules`, identiques à celles publiées dans la console.
+Les données de chaque utilisateur sont rangées sous son identifiant : chacun ne voit que les siennes. Les règles de sécurité à publier dans la console Firebase sont dans `firestore.rules`. Après chaque modification, vérifiez que le contenu publié correspond au fichier.
 
 ### `users/{uid}/catches` : les prises
 
@@ -81,9 +90,23 @@ Lue en temps réel (`onSnapshot`).
 | `longitude` | number    | entre -180 et 180 |
 | `photoUri`  | string    | facultatif, 500 caractères au plus |
 
+### `users/{uid}/trips` : les sorties planifiées
+
+Lue en temps réel (`onSnapshot`).
+
+| Champ         | Type   | Contrainte |
+| ------------- | ------ | ---------- |
+| `name`        | string | de 1 à 100 caractères |
+| `destination` | string | de 1 à 100 caractères |
+| `startDate`   | string | date ISO, 10 à 30 caractères |
+| `endDate`     | string | date ISO, 10 à 30 caractères |
+
+Dans le Rules Playground, vérifiez au minimum : lecture refusée sans connexion, lecture/écriture autorisée pour le propriétaire avec un document valide, et accès refusé pour un autre utilisateur. Une écriture avec un nom vide ou trop long doit aussi être refusée.
+
 ## Qui a fait quoi (TP4)
 
 - **Hugo CHICHKINE** : authentification (modèle, service, Context, `useAuth`, écrans de connexion et d'inscription, `Stack.Protected`, onglet Compte) et CRUD des prises (`catches`) : service, hook temps réel, écrans et règles de sécurité.
+- **Quentin BONHOURE** : CRUD des sorties (`trips`) : service Firestore, écoute temps réel dans `TripsContext`, onglet Sorties, formulaire de création/modification, suppression et règles de sécurité.
 
 ## Démarrer
 
