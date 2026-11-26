@@ -1,4 +1,5 @@
 import { FlatList, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import StationCard from "@/components/StationCard";
 import StationFilterBar from "@/components/StationFilterBar";
@@ -20,19 +21,20 @@ export default function Index() {
 
   const { state, reload } = useStations();
   const { addTrip } = useTrips();
+  const [planError, setPlanError] = useState<string>();
   const { filters, setFilters, resetFilters, filteredStations } = useStationFilters(
     state.status === "success" ? state.stations : NO_STATIONS,
   );
 
-  const planTrip = (station: Station) => {
+  const planTrip = async (station: Station) => {
     const today = new Date().toISOString();
-    addTrip({
-      id: `${station.id}-${Date.now()}`,
+    const message = await addTrip({
       name: `Sortie à ${station.name}`,
       destination: station.name,
       startDate: today,
       endDate: today,
     });
+    setPlanError(message);
   };
 
   const empty =
@@ -63,6 +65,7 @@ export default function Index() {
           <View style={styles.header}>
             <Text accessibilityRole="header" style={styles.title}>Catalogue des stations</Text>
             <TripsBadge />
+            {planError && <Text accessibilityLiveRegion="polite" style={styles.error}>{planError}</Text>}
             <StationFilterBar filters={filters} onFiltersChange={setFilters} />
           </View>
         }
@@ -80,6 +83,7 @@ const styles = StyleSheet.create({
   content: { width: "100%", maxWidth: 1200, alignSelf: "center", padding: 20, paddingBottom: 32 },
   header: { gap: 12, paddingBottom: 16 },
   title: { fontSize: 28, fontWeight: "700", color: colors.text },
+  error: { fontSize: 14, lineHeight: 20, color: "#b3261e" },
   row: { gap: 12, marginBottom: 12 },
   separator: { height: 12 },
 });

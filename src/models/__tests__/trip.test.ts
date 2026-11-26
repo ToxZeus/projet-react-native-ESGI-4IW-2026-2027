@@ -1,4 +1,4 @@
-import { groupTripsByDate, type Trip } from "@/models/trip";
+import { groupTripsByDate, parseTripForm, type Trip, type TripFormValues } from "@/models/trip";
 
 const trips: Trip[] = [
   {
@@ -34,5 +34,38 @@ describe("groupTripsByDate", () => {
 
   it("renvoie une liste vide sans sortie", () => {
     expect(groupTripsByDate([])).toEqual([]);
+  });
+});
+
+describe("parseTripForm", () => {
+  const values: TripFormValues = {
+    name: "  Sortie au lac ",
+    destination: "  Lac ",
+    startDate: "2026-03-10",
+    endDate: "2026-03-12",
+  };
+
+  it("nettoie les textes et convertit les dates en ISO", () => {
+    expect(parseTripForm(values)).toEqual({
+      ok: true,
+      input: {
+        name: "Sortie au lac",
+        destination: "Lac",
+        startDate: "2026-03-10T00:00:00.000Z",
+        endDate: "2026-03-12T00:00:00.000Z",
+      },
+    });
+  });
+
+  it("refuse des dates invalides ou inversées", () => {
+    expect(parseTripForm({ ...values, startDate: "2026-02-30" }).ok).toBe(false);
+    expect(parseTripForm({ ...values, startDate: "2026-03-13" }).ok).toBe(false);
+  });
+
+  it("refuse un nom vide", () => {
+    expect(parseTripForm({ ...values, name: " " })).toEqual({
+      ok: false,
+      error: "Le nom doit contenir entre 1 et 100 caractères.",
+    });
   });
 });

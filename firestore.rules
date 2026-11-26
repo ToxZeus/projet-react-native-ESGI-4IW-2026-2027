@@ -27,6 +27,21 @@ service cloud.firestore {
       allow create, update: if isOwner(userId) && isValidCatch(request.resource.data);
     }
 
+    // Sorties planifiées : users/{userId}/trips/{tripId} (Quentin)
+    function isValidTrip(data) {
+      return data.keys().hasAll(['name', 'destination', 'startDate', 'endDate'])
+        && data.keys().hasOnly(['name', 'destination', 'startDate', 'endDate'])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && data.destination is string && data.destination.size() > 0 && data.destination.size() <= 100
+        && data.startDate is string && data.startDate.size() >= 10 && data.startDate.size() <= 30
+        && data.endDate is string && data.endDate.size() >= 10 && data.endDate.size() <= 30;
+    }
+
+    match /users/{userId}/trips/{tripId} {
+      allow read, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isValidTrip(request.resource.data);
+    }
+
     // Aucune autre règle : tout le reste est refusé.
   }
 }
