@@ -27,7 +27,7 @@ Le catalogue appelle l'endpoint `https://hubeau.eaufrance.fr/api/v1/etat_piscico
 | ------ | ---------------- | ---------------------------------------------------- | ------------- |
 | A      | Johan LEDOUX     | Catalogue : modèle, service, hooks, vues             | `spots` (coins de pêche, créés depuis une station du catalogue) |
 | B      | Hugo CHICHKINE   | Navigation et compte                                 | `catches` (prises, la première collection) |
-| C      | Quentin BONHOURE | Données partagées : Context et composant qui le lit  | `trips` (sorties planifiées, qui lisent les spots via le Context) |
+| C      | Quentin BONHOURE | Données partagées : Context et composant qui le lit  | `trips` (sorties planifiées ; le lien aux spots reste à intégrer) |
 
 ## Architecture
 
@@ -52,6 +52,7 @@ Le code suit une architecture MVC dans `src/` :
 | Sorties (onglet)      | `/trips`        | `src/app/(tabs)/trips.tsx`       | connecté |
 | Compte (onglet)       | `/account`      | `src/app/(tabs)/account.tsx`     | connecté |
 | Détail d'une station  | `/stations/[id]` | `src/app/stations/[id].tsx`     | connecté |
+| Mes coins de pêche   | `/spots`        | `src/app/spots.tsx`             | connecté |
 | Nouvelle prise        | `/catches/new`  | `src/app/catches/new.tsx`        | connecté |
 | Modifier une prise    | `/catches/[id]` | `src/app/catches/[id].tsx`       | connecté |
 | Nouvelle sortie       | `/trips/new`   | `src/app/trips/new.tsx`          | connecté |
@@ -74,6 +75,22 @@ Firebase Auth, par e-mail et mot de passe (`src/services/auth-service.ts`). L'`A
 ## Collections Firestore
 
 Les données de chaque utilisateur sont rangées sous son identifiant : chacun ne voit que les siennes. Les règles de sécurité à publier dans la console Firebase sont dans `firestore.rules`. Après chaque modification, vérifiez que le contenu publié correspond au fichier.
+
+### `users/{uid}/spots/{stationId}` : les coins de pêche
+
+Depuis le détail d'une station, « Enregistrer » crée un coin avec une note personnelle facultative. Une fois enregistré, « Enregistrer la note » modifie ou efface cette note et « Retirer » supprime le coin et sa note. « Mes coins de pêche », accessible depuis le Catalogue, affiche les coins et permet de retourner à leur station ou de les retirer, même si Hub'Eau est indisponible.
+
+Un seul coin par station et par utilisateur : l'identifiant du document est celui de la station. La création est transactionnelle : un nouvel enregistrement du même coin ne remplace pas sa note. La liste est lue en temps réel (`onSnapshot`), triée par nom ; `useSpots` désabonne l'ancien compte lors d'un changement de session et ignore ses événements tardifs.
+
+| Champ       | Type   | Contrainte |
+| ----------- | ------ | ---------- |
+| `stationId` | string | identique à l'identifiant du document, 1 à 100 caractères parmi lettres, chiffres, `_`, `-` |
+| `name`      | string | nom de la station, 1 à 200 caractères |
+| `latitude`  | number | entre -90 et 90 |
+| `longitude` | number | entre -180 et 180 |
+| `note`      | string | vide si absente, 1 000 caractères au plus |
+
+Le nom et les coordonnées sont conservés à la création pour afficher la liste sans appel Hub'Eau. Seule la note est modifiable. Les règles refusent les champs supplémentaires et tout accès d'un autre utilisateur. Publiez le fichier `firestore.rules` dans la console Firebase avant d'utiliser cette collection. Dans le Rules Playground, vérifiez aussi un identifiant différent de `stationId`, une note trop longue et une modification des coordonnées : ces écritures doivent être refusées.
 
 ### `users/{uid}/catches` : les prises
 
@@ -105,6 +122,7 @@ Dans le Rules Playground, vérifiez au minimum : lecture refusée sans connexion
 
 ## Qui a fait quoi (TP4)
 
+- **Johan LEDOUX** : catalogue et détail des stations, CRUD des coins (`spots`) : modèle, service, `useSpots`, note personnelle, liste des coins, règles de sécurité et tests unitaires.
 - **Hugo CHICHKINE** : authentification (modèle, service, Context, `useAuth`, écrans de connexion et d'inscription, `Stack.Protected`, onglet Compte) et CRUD des prises (`catches`) : service, hook temps réel, écrans et règles de sécurité.
 - **Quentin BONHOURE** : CRUD des sorties (`trips`) : service Firestore, écoute temps réel dans `TripsContext`, onglet Sorties, formulaire de création/modification, suppression et règles de sécurité.
 
@@ -115,7 +133,7 @@ npm install
 npx expo start
 ```
 
-Vérification des types : `npx tsc --noEmit`.
+Vérifications : `npm test -- --watch=false`, `npx expo lint` et `npx tsc --noEmit`. Les tests des spots couvrent le modèle, le service Firestore simulé, le hook et les interactions des vues ; ils ne publient pas les règles et ne remplacent pas leur validation dans le Rules Playground.
 
 ## Workflow Git
 

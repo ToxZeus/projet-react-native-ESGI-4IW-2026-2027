@@ -1,4 +1,4 @@
-import { fetchStation } from "@/services/stationService";
+import { fetchStation, fetchStations } from "@/services/stationService";
 
 const observation = {
   code_station: "02109000",
@@ -26,7 +26,7 @@ function response(data: Observation[], next: string | null = null): Response {
   } as unknown as Response;
 }
 
-describe("fetchStation", () => {
+describe("stationService", () => {
   let fetchMock: jest.SpiedFunction<typeof fetch>;
 
   beforeEach(() => {
@@ -36,6 +36,38 @@ describe("fetchStation", () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
+  });
+
+  it("fetchStations regroupe les stations, déduplique les espèces et trie les noms", async () => {
+    fetchMock.mockResolvedValue(response([
+      observation,
+      { ...observation, code_station: "04043200", libelle_station: " ALLIER " },
+      { ...observation, code_alternatif_taxon: "PER" },
+      observation,
+      { ...observation, code_station: "ignore", code_alternatif_taxon: "INCONNU" },
+    ]));
+    const stations = await fetchStations();
+    expect(stations.map((station) => station.name)).toEqual(["ALLIER", "LA MEUSE A SAINT-MIHIEL"]);
+    expect(stations[1].species).toEqual(["brochet", "perche"]);
+    const url = new URL(String(fetchMock.mock.calls[0][0]));
+    expect(url.searchParams.has("code_station")).toBe(false);
+    expect(url.searchParams.get("code_alternatif_taxon")).toContain("BRO");
+  });
+
+  it("fetchStations renvoie une liste vide sans observation", async () => {
+    fetchMock.mockResolvedValue(response([]));
+    await expect(fetchStations()).resolves.toEqual([]);
+  });
+
+  it("fetchStations propage les erreurs HTTP", async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 503 } as Response);
+    await expect(fetchStations()).rejects.toThrow("503");
+  });
+
+  it("nettoie l'identifiant avant la requête et la recherche du détail", async () => {
+    fetchMock.mockResolvedValue(response([observation]));
+    await expect(fetchStation(" 02109000 ")).resolves.toMatchObject({ id: "02109000" });
+    expect(new URL(String(fetchMock.mock.calls[0][0])).searchParams.get("code_station")).toBe("02109000");
   });
 
   it("recherche l'identifiant exact et convertit les observations en Station", async () => {

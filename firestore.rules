@@ -42,6 +42,26 @@ service cloud.firestore {
       allow create, update: if isOwner(userId) && isValidTrip(request.resource.data);
     }
 
+    // Coins de pêche : un document par station et par utilisateur (Johan).
+    function isValidSpot(data, spotId) {
+      return data.keys().hasAll(['stationId', 'name', 'latitude', 'longitude', 'note'])
+        && data.keys().hasOnly(['stationId', 'name', 'latitude', 'longitude', 'note'])
+        && data.stationId is string && data.stationId.matches('^[A-Za-z0-9_-]{1,100}$')
+        && data.stationId == spotId
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 200
+        && data.name.matches('.*[^\\s].*')
+        && data.latitude is number && data.latitude >= -90 && data.latitude <= 90
+        && data.longitude is number && data.longitude >= -180 && data.longitude <= 180
+        && data.note is string && data.note.size() <= 1000;
+    }
+
+    match /users/{userId}/spots/{spotId} {
+      allow read, delete: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidSpot(request.resource.data, spotId);
+      allow update: if isOwner(userId) && isValidSpot(request.resource.data, spotId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['note']);
+    }
+
     // Aucune autre règle : tout le reste est refusé.
   }
 }

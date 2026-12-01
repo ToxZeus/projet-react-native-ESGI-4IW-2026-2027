@@ -1,4 +1,5 @@
-import { FlatList, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { router } from "expo-router";
 import { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import StationCard from "@/components/StationCard";
@@ -64,6 +65,9 @@ export default function Index() {
         ListHeaderComponent={
           <View style={styles.header}>
             <Text accessibilityRole="header" style={styles.title}>Catalogue des stations</Text>
+            <Pressable accessibilityRole="button" onPress={() => router.push("/spots")} style={({ pressed }) => [styles.spotsButton, pressed && { opacity: 0.7 }]}>
+              <Text style={styles.spotsButtonText}>Mes coins de pêche</Text>
+            </Pressable>
             <TripsBadge />
             {planError && <Text accessibilityLiveRegion="polite" style={styles.error}>{planError}</Text>}
             <StationFilterBar filters={filters} onFiltersChange={setFilters} />
@@ -83,6 +87,8 @@ const styles = StyleSheet.create({
   content: { width: "100%", maxWidth: 1200, alignSelf: "center", padding: 20, paddingBottom: 32 },
   header: { gap: 12, paddingBottom: 16 },
   title: { fontSize: 28, fontWeight: "700", color: colors.text },
+  spotsButton: { minHeight: 48, justifyContent: "center", alignItems: "center", paddingHorizontal: 16, borderRadius: 8, backgroundColor: colors.accent },
+  spotsButtonText: { fontSize: 16, fontWeight: "600", color: colors.surface },
   error: { fontSize: 14, lineHeight: 20, color: "#b3261e" },
   row: { gap: 12, marginBottom: 12 },
   separator: { height: 12 },

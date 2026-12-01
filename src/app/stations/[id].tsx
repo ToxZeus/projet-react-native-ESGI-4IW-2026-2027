@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import StatusMessage from "@/components/StatusMessage";
+import StationSpotEditor from "@/components/StationSpotEditor";
 import { colors } from "@/components/theme";
 import { useStation } from "@/hooks/useStation";
 
@@ -16,7 +17,7 @@ export default function StationDetail() {
   return (
     <SafeAreaView edges={["left", "right", "bottom"]} style={styles.screen}>
       <Stack.Screen options={{ title }} />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {state.status === "loading" && (
           <StatusMessage loading message="Chargement de la station…" />
         )}
@@ -46,6 +47,7 @@ export default function StationDetail() {
               <Text style={styles.value}>Latitude : {state.station.latitude}</Text>
               <Text style={styles.value}>Longitude : {state.station.longitude}</Text>
             </View>
+            <StationSpotEditor station={state.station} />
           </View>
         )}
       </ScrollView>
