@@ -40,6 +40,7 @@ function RootStack() {
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "" }} />
         <Stack.Screen name="stations/[id]" options={{ title: "Station" }} />
+        <Stack.Screen name="spots" options={{ title: "Mes coins de pêche" }} />
         <Stack.Screen name="catches/new" options={{ title: "Nouvelle prise" }} />
         <Stack.Screen name="catches/[id]" options={{ title: "Modifier la prise" }} />
         <Stack.Screen name="trips/new" options={{ title: "Nouvelle sortie" }} />
