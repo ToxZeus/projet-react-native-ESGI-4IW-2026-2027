@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
-import { useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, SectionList, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import StatusMessage, { ConfirmDialog } from "@/components/StatusMessage";
@@ -13,6 +13,26 @@ const EMPTY_TRIPS: ReturnType<typeof groupTripsByDate> = [];
 export default function Trips() {
   const { state, reload, removeTrip } = useTrips();
   const [writeError, setWriteError] = useState<string>();
+
+  // Les onglets restent montés quand on les quitte : useEffect ne se relance donc pas
+  // au retour sur l'écran. useFocusEffect, lui, s'exécute à chaque affichage.
+  // On garde le statut courant dans une ref pour ne lire sa valeur qu'à l'affichage :
+  // sans cela, une erreur persistante relancerait la lecture en boucle.
+  const statusRef = useRef(state.status);
+  useEffect(() => {
+    statusRef.current = state.status;
+  }, [state.status]);
+
+  useFocusEffect(
+    useCallback(() => {
+      // Une écoute Firestore qui a échoué est terminée et ne repart pas seule :
+      // on la relance au retour sur l'onglet, sans attendre « Réessayer ».
+      if (statusRef.current === "error") reload();
+      // Au départ de l'écran, on efface le message d'une suppression ratée.
+      return () => setWriteError(undefined);
+    }, [reload]),
+  );
+
   const sections = state.status === "success" ? groupTripsByDate(state.trips) : EMPTY_TRIPS;
   const empty = state.status === "loading"
     ? <StatusMessage loading message="Chargement de vos sorties…" />
