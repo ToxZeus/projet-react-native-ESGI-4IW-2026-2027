@@ -84,6 +84,13 @@ Le code suit une architecture MVC dans `src/` :
 
 L'API utilisée est Hub'Eau (voir la section « API publique »).
 
+## Cycle de vie : `useFocusEffect`
+
+L'onglet **Sorties** (`src/app/(tabs)/trips.tsx`) utilise `useFocusEffect` d'Expo Router. Les onglets restent montés quand on les quitte : un `useEffect` ne se relance donc pas quand on revient sur l'écran, alors que `useFocusEffect` s'exécute à chaque fois que l'écran reprend le focus. Il sert à deux choses :
+
+- **Relancer l'écoute après une erreur.** Les sorties sont lues en temps réel avec `onSnapshot`, donc recharger à chaque affichage serait inutile. Mais quand une écoute Firestore échoue (réseau coupé, par exemple), elle est terminée et ne repart pas seule. Au retour sur l'onglet, si l'état est « erreur », on appelle `reload()` sans attendre que l'utilisateur appuie sur « Réessayer ». Le statut est lu dans une ref pour ne tester l'erreur qu'au moment de l'affichage : sinon une erreur persistante (règles refusées, par exemple) relancerait la lecture en boucle.
+- **Nettoyer au départ de l'écran.** La fonction de nettoyage efface le message d'une suppression qui a échoué, pour qu'il ne reste pas affiché quand on revient sur l'onglet.
+
 ## Authentification
 
 Firebase Auth, par e-mail et mot de passe (`src/services/auth-service.ts`). L'`AuthProvider` (`src/context/AuthContext.tsx`) écoute la session et expose l'utilisateur connecté avec `useAuth()`. Dans `src/app/_layout.tsx`, `Stack.Protected` réserve les onglets et les détails aux utilisateurs connectés, et la connexion et l'inscription aux visiteurs. Sur mobile, la session est gardée dans AsyncStorage : elle reste ouverte après un redémarrage.
