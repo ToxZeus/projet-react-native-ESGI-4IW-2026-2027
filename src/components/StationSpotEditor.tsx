@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import StatusMessage from "@/components/StatusMessage";
-import { colors } from "@/components/theme";
+import { colors, radius, shadow } from "@/components/theme";
 import { useAuth } from "@/hooks/useAuth";
 import { useSpots } from "@/hooks/useSpots";
 import { SPOT_LIMITS, toSpotInput, type Spot } from "@/models/spot";
@@ -91,13 +91,13 @@ function SpotEditor({ station, spot, addSpot, editSpot, removeSpot }: EditorProp
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 12 },
-  title: { fontSize: 20, fontWeight: "600", color: colors.text },
+  container: { ...shadow, padding: 18, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, backgroundColor: colors.surface, gap: 12 },
+  title: { fontSize: 20, fontWeight: "700", color: colors.text },
   label: { fontSize: 16, color: colors.text },
-  input: { minHeight: 112, padding: 12, borderWidth: 1, borderColor: colors.border, borderRadius: 8, backgroundColor: colors.surface, fontSize: 16, color: colors.text, textAlignVertical: "top" },
+  input: { minHeight: 112, padding: 12, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.background, fontSize: 16, color: colors.text, textAlignVertical: "top" },
   hint: { fontSize: 14, color: colors.secondary, textAlign: "right" },
-  button: { minHeight: 48, paddingHorizontal: 16, justifyContent: "center", alignItems: "center", borderRadius: 8, backgroundColor: colors.accent },
+  button: { minHeight: 48, paddingHorizontal: 16, justifyContent: "center", alignItems: "center", borderRadius: radius.md, backgroundColor: colors.accent },
   buttonText: { fontSize: 16, fontWeight: "600", color: colors.surface },
   dimmed: { opacity: 0.5 },
-  error: { fontSize: 14, color: "#b3261e" },
+  error: { fontSize: 14, color: colors.danger },
 });

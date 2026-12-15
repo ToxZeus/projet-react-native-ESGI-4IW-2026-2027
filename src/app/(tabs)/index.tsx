@@ -1,12 +1,13 @@
+import { Ionicons } from "@expo/vector-icons";
 import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { router } from "expo-router";
 import { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
+import TripsBadge, { StatTile } from "@/components/TripsBadge";
 import StationCard from "@/components/StationCard";
 import StationFilterBar from "@/components/StationFilterBar";
 import StatusMessage from "@/components/StatusMessage";
-import { colors } from "@/components/theme";
-import TripsBadge from "@/components/TripsBadge";
+import { colors, radius, shadow } from "@/components/theme";
 import { useStationFilters } from "@/hooks/useStationFilters";
 import { useStations } from "@/hooks/useStations";
 import { useTrips } from "@/hooks/useTrips";
@@ -64,11 +65,18 @@ export default function Index() {
         ItemSeparatorComponent={columns === 1 ? Separator : undefined}
         ListHeaderComponent={
           <View style={styles.header}>
-            <Text accessibilityRole="header" style={styles.title}>Catalogue des stations</Text>
+            <View style={styles.tiles}>
+              <StatTile
+                icon="water-outline"
+                value={state.status === "success" ? filteredStations.length : "–"}
+                label="Stations"
+              />
+              <TripsBadge />
+            </View>
             <Pressable accessibilityRole="button" onPress={() => router.push("/spots")} style={({ pressed }) => [styles.spotsButton, pressed && { opacity: 0.7 }]}>
+              <Ionicons name="location" size={18} color={colors.onLure} />
               <Text style={styles.spotsButtonText}>Mes coins de pêche</Text>
             </Pressable>
-            <TripsBadge />
             {planError && <Text accessibilityLiveRegion="polite" style={styles.error}>{planError}</Text>}
             <StationFilterBar filters={filters} onFiltersChange={setFilters} />
           </View>
@@ -84,12 +92,22 @@ const Separator = () => <View style={styles.separator} />;
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { width: "100%", maxWidth: 1200, alignSelf: "center", padding: 20, paddingBottom: 32 },
-  header: { gap: 12, paddingBottom: 16 },
-  title: { fontSize: 28, fontWeight: "700", color: colors.text },
-  spotsButton: { minHeight: 48, justifyContent: "center", alignItems: "center", paddingHorizontal: 16, borderRadius: 8, backgroundColor: colors.accent },
-  spotsButtonText: { fontSize: 16, fontWeight: "600", color: colors.surface },
-  error: { fontSize: 14, lineHeight: 20, color: "#b3261e" },
-  row: { gap: 12, marginBottom: 12 },
-  separator: { height: 12 },
+  content: { width: "100%", maxWidth: 1200, alignSelf: "center", padding: 20, paddingTop: 4, paddingBottom: 32 },
+  header: { gap: 14, paddingBottom: 18 },
+  tiles: { flexDirection: "row", gap: 12 },
+  spotsButton: {
+    ...shadow,
+    minHeight: 52,
+    flexDirection: "row",
+    gap: 8,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    borderRadius: radius.md,
+    backgroundColor: colors.lure,
+  },
+  spotsButtonText: { fontSize: 16, fontWeight: "700", color: colors.onLure },
+  error: { fontSize: 14, lineHeight: 20, color: colors.danger },
+  row: { gap: 14, marginBottom: 14 },
+  separator: { height: 14 },
 });

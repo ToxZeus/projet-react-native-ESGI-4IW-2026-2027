@@ -1,6 +1,7 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { colors } from "@/components/theme";
+import { colors, forestGradient, radius, shadow } from "@/components/theme";
 import type { Credentials } from "@/models/user";
 
 type Props = {
@@ -20,6 +21,13 @@ export default function AuthForm({ title, submitLabel, submitting, error, onSubm
 
   return (
     <View style={styles.container}>
+      <View style={styles.brand}>
+        <View style={styles.logo}>
+          <Ionicons name="fish" size={30} color={colors.lure} />
+        </View>
+        <Text style={styles.brandName}>Ça Mord</Text>
+        <Text style={styles.tagline}>Votre carnet de pêche, de la rivière à la prise</Text>
+      </View>
       <Text accessibilityRole="header" style={styles.title}>{title}</Text>
       <TextInput
         accessibilityLabel="Adresse e-mail"
@@ -68,28 +76,50 @@ export default function AuthForm({ title, submitLabel, submitting, error, onSubm
 }
 
 const styles = StyleSheet.create({
-  container: { width: "100%", maxWidth: 420, alignSelf: "center", gap: 12 },
-  title: { marginBottom: 8, fontSize: 28, fontWeight: "700", color: colors.text },
+  container: {
+    ...shadow,
+    width: "100%",
+    maxWidth: 420,
+    alignSelf: "center",
+    gap: 12,
+    padding: 22,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+  },
+  brand: { alignItems: "center", gap: 6, marginBottom: 8 },
+  logo: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    justifyContent: "center",
+    alignItems: "center",
+    ...forestGradient,
+  },
+  brandName: { fontSize: 24, fontWeight: "800", color: colors.forest },
+  tagline: { fontSize: 14, textAlign: "center", color: colors.secondary },
+  title: { marginBottom: 4, fontSize: 24, fontWeight: "700", color: colors.text },
   input: {
     minHeight: 48,
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 8,
-    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    backgroundColor: colors.background,
     fontSize: 16,
     color: colors.text,
   },
-  error: { fontSize: 14, lineHeight: 20, color: "#b3261e" },
+  error: { fontSize: 14, lineHeight: 20, color: colors.danger },
   button: {
     minHeight: 48,
     justifyContent: "center",
     alignItems: "center",
-    borderRadius: 8,
+    borderRadius: radius.md,
     backgroundColor: colors.accent,
   },
-  buttonText: { fontSize: 16, fontWeight: "600", color: colors.surface },
+  buttonText: { fontSize: 16, fontWeight: "700", color: colors.surface },
   pressed: { opacity: 0.7 },
   footer: { alignItems: "center", paddingTop: 8 },
 });

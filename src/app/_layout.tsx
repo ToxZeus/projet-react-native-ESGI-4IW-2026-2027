@@ -1,4 +1,5 @@
 import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { StyleSheet, View } from "react-native";
 import StatusMessage from "@/components/StatusMessage";
 import { colors } from "@/components/theme";
@@ -28,6 +29,7 @@ function RootStack() {
   if (initializing) {
     return (
       <View style={styles.loading}>
+        <StatusBar style="dark" />
         <StatusMessage loading message="Vérification de la session…" />
       </View>
     );
@@ -36,21 +38,33 @@ function RootStack() {
   const signedIn = user !== null;
 
   return (
-    <Stack screenOptions={{ headerTransparent: false }}>
-      <Stack.Protected guard={signedIn}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "" }} />
-        <Stack.Screen name="stations/[id]" options={{ title: "Station" }} />
-        <Stack.Screen name="spots" options={{ title: "Mes coins de pêche" }} />
-        <Stack.Screen name="catches/new" options={{ title: "Nouvelle prise" }} />
-        <Stack.Screen name="catches/[id]" options={{ title: "Modifier la prise" }} />
-        <Stack.Screen name="trips/new" options={{ title: "Nouvelle sortie" }} />
-        <Stack.Screen name="trips/[id]" options={{ title: "Modifier la sortie" }} />
-      </Stack.Protected>
-      <Stack.Protected guard={!signedIn}>
-        <Stack.Screen name="(auth)/sign-in" options={{ title: "Connexion" }} />
-        <Stack.Screen name="(auth)/sign-up" options={{ title: "Inscription" }} />
-      </Stack.Protected>
-    </Stack>
+    <>
+      <StatusBar style="light" />
+      <Stack
+        screenOptions={{
+          headerTransparent: false,
+          headerStyle: { backgroundColor: colors.forestDark },
+          headerTintColor: colors.onForest,
+          headerTitleStyle: { fontWeight: "700" },
+          headerShadowVisible: false,
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      >
+        <Stack.Protected guard={signedIn}>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "" }} />
+          <Stack.Screen name="stations/[id]" options={{ title: "Station" }} />
+          <Stack.Screen name="spots" options={{ title: "Mes coins de pêche" }} />
+          <Stack.Screen name="catches/new" options={{ title: "Nouvelle prise" }} />
+          <Stack.Screen name="catches/[id]" options={{ title: "Modifier la prise" }} />
+          <Stack.Screen name="trips/new" options={{ title: "Nouvelle sortie" }} />
+          <Stack.Screen name="trips/[id]" options={{ title: "Modifier la sortie" }} />
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="(auth)/sign-in" options={{ title: "Connexion" }} />
+          <Stack.Screen name="(auth)/sign-up" options={{ title: "Inscription" }} />
+        </Stack.Protected>
+      </Stack>
+    </>
   );
 }
 

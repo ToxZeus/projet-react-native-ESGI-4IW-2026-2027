@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { colors } from "@/components/theme";
+import { colors, radius, shadow } from "@/components/theme";
 import type { TripFormValues } from "@/models/trip";
 
 type Props = {
@@ -78,7 +78,7 @@ export default function TripForm({ initialValues, submitLabel, submitting, error
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 8 },
+  container: { ...shadow, padding: 18, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, backgroundColor: colors.surface, gap: 8 },
   label: { marginTop: 8, fontSize: 14, fontWeight: "600", color: colors.secondary },
   input: {
     minHeight: 48,
@@ -86,20 +86,20 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 8,
-    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    backgroundColor: colors.background,
     fontSize: 16,
     color: colors.text,
   },
-  error: { marginTop: 8, fontSize: 14, lineHeight: 20, color: "#b3261e" },
+  error: { marginTop: 8, fontSize: 14, lineHeight: 20, color: colors.danger },
   button: {
     minHeight: 48,
     marginTop: 16,
     justifyContent: "center",
     alignItems: "center",
-    borderRadius: 8,
+    borderRadius: radius.md,
     backgroundColor: colors.accent,
   },
-  buttonText: { fontSize: 16, fontWeight: "600", color: colors.surface },
+  buttonText: { fontSize: 16, fontWeight: "700", color: colors.surface },
   pressed: { opacity: 0.7 },
 });

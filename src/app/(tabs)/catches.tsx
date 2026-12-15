@@ -1,10 +1,11 @@
+import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import CatchCard from "@/components/CatchCard";
 import StatusMessage from "@/components/StatusMessage";
-import { colors } from "@/components/theme";
+import { colors, radius, shadow } from "@/components/theme";
 import { useCatches } from "@/hooks/useCatches";
 import type { Catch } from "@/models/catch";
 
@@ -36,13 +37,13 @@ export default function Catches() {
         ItemSeparatorComponent={Separator}
         ListHeaderComponent={
           <View style={styles.header}>
-            <Text accessibilityRole="header" style={styles.title}>Mes prises</Text>
             {/* Pas de <Link asChild> : il perd le style d'un Pressable donné sous forme de fonction. */}
             <Pressable
               accessibilityRole="button"
               onPress={() => router.push("/catches/new")}
               style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
             >
+              <Ionicons name="add-circle" size={20} color={colors.onLure} />
               <Text style={styles.addButtonText}>Ajouter une prise</Text>
             </Pressable>
             {deleteError && (
@@ -61,18 +62,20 @@ const Separator = () => <View style={styles.separator} />;
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { width: "100%", maxWidth: 720, alignSelf: "center", padding: 20, paddingBottom: 32 },
-  header: { gap: 12, paddingBottom: 16 },
-  title: { fontSize: 28, fontWeight: "700", color: colors.text },
+  content: { width: "100%", maxWidth: 720, alignSelf: "center", padding: 20, paddingTop: 4, paddingBottom: 32 },
+  header: { gap: 12, paddingBottom: 18 },
   addButton: {
-    minHeight: 48,
+    ...shadow,
+    minHeight: 52,
+    flexDirection: "row",
+    gap: 8,
     justifyContent: "center",
     alignItems: "center",
-    borderRadius: 8,
-    backgroundColor: colors.accent,
+    borderRadius: radius.md,
+    backgroundColor: colors.lure,
   },
-  addButtonText: { fontSize: 16, fontWeight: "600", color: colors.surface },
-  error: { fontSize: 14, lineHeight: 20, color: "#b3261e" },
-  separator: { height: 12 },
+  addButtonText: { fontSize: 16, fontWeight: "700", color: colors.onLure },
+  error: { fontSize: 14, lineHeight: 20, color: colors.danger },
+  separator: { height: 14 },
   pressed: { opacity: 0.7 },
 });
