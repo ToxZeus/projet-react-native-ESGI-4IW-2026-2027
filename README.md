@@ -2,6 +2,29 @@
 
 Ça Mord est un carnet de pêche multiplateforme (mobile et web) qui aide les pêcheurs à choisir où aller et à garder une trace de leurs sorties. L'app propose un catalogue des stations de rivière françaises, avec les espèces de poissons observées, le niveau et la température de l'eau, grâce aux données publiques Hub'Eau. Chaque utilisateur y enregistre ses prises (photo, taille, position), ses coins de pêche et ses sorties planifiées.
 
+## Version en ligne
+
+[toxzeus.github.io/projet-react-native-ESGI-4IW-2026-2027](https://toxzeus.github.io/projet-react-native-ESGI-4IW-2026-2027/)
+
+Le site est publié sur GitHub Pages par le workflow `.github/workflows/deploy-web.yml` à chaque push sur `main` : il est donc toujours à jour du dernier commit. Les six variables Firebase y sont fournies par les secrets du dépôt GitHub. Le site étant servi dans un sous-dossier, `experiments.baseUrl` est défini dans `app.json`, et le workflow copie `index.html` en `404.html` pour qu'une adresse comme `/stations/<id>` s'ouvre aussi après un rechargement.
+
+## Fonctionnalités
+
+- **Catalogue** des stations de rivière françaises (Hub'Eau), en grille sur ordinateur et en liste sur téléphone, avec une recherche et un filtre par espèce combinables.
+- **Détail d'une station** : espèces observées, accessible directement par son adresse.
+- **Coins de pêche** : enregistrer une station avec une note personnelle, modifier la note, la retirer.
+- **Prises** : enregistrer, modifier et supprimer ses prises (espèce, taille, poids, lieu, position), mises à jour en temps réel.
+- **Sorties planifiées** : créer, modifier et supprimer ses sorties, regroupées par date, avec un badge du nombre de sorties dans le catalogue.
+- **Compte** : inscription, connexion et déconnexion par e-mail ; la session reste ouverte après un redémarrage.
+
+### Captures d'écran
+
+| | Web | Mobile |
+| --- | --- | --- |
+| Catalogue | ![Catalogue sur le web](docs/captures/web-catalogue.png) | ![Catalogue sur mobile](docs/captures/mobile-catalogue.png) |
+| Détail d'une station | ![Détail sur le web](docs/captures/web-detail.png) | ![Détail sur mobile](docs/captures/mobile-detail.png) |
+| Sorties | ![Sorties sur le web](docs/captures/web-sorties.png) | ![Sorties sur mobile](docs/captures/mobile-sorties.png) |
+
 ## API publique
 
 [Hub'Eau](https://hubeau.eaufrance.fr), la plateforme publique française des données sur l'eau. Elle est gratuite, sans clé et sans inscription.
@@ -134,6 +157,18 @@ npx expo start
 ```
 
 Vérifications : `npm test -- --watch=false`, `npx expo lint` et `npx tsc --noEmit`. Les tests des spots couvrent le modèle, le service Firestore simulé, le hook et les interactions des vues ; ils ne publient pas les règles et ne remplacent pas leur validation dans le Rules Playground.
+
+## Bonus réalisés
+
+- **Tests automatisés** (Jest) des fonctions du modèle, des services, des hooks et de vues : `src/models/__tests__`, `src/services/__tests__`, `src/hooks/__tests__` et `src/components/__tests__`.
+
+## Déclaration d'usage de l'IA
+
+Nous avons utilisé des outils d'IA générative, dans le respect de la règle du sujet : chaque membre doit comprendre et savoir expliquer tout le code.
+
+- **Hugo CHICHKINE** : Claude Code, pour vérifier le projet par rapport au sujet et à la grille de notation, préparer le déploiement sur GitHub Pages (workflow GitHub Actions) et rédiger des parties du README.
+- **Johan LEDOUX** : à compléter (outils et tâches).
+- **Quentin BONHOURE** : à compléter (outils et tâches).
 
 ## Workflow Git
 
