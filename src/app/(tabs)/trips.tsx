@@ -3,10 +3,10 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, SectionList, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import StatusMessage from "@/components/StatusMessage";
+import StatusMessage, { ConfirmDialog } from "@/components/StatusMessage";
 import { colors, radius, shadow } from "@/components/theme";
 import { useTrips } from "@/hooks/useTrips";
-import { groupTripsByDate } from "@/models/trip";
+import { groupTripsByDate, type Trip } from "@/models/trip";
 
 const EMPTY_TRIPS: ReturnType<typeof groupTripsByDate> = [];
 
@@ -23,6 +23,13 @@ export default function Trips() {
   const deleteTrip = async (id: string) => {
     const message = await removeTrip(id);
     setWriteError(message);
+  };
+
+  // La suppression n'a lieu qu'après confirmation.
+  const [tripToDelete, setTripToDelete] = useState<Trip>();
+  const confirmDelete = () => {
+    if (tripToDelete) void deleteTrip(tripToDelete.id);
+    setTripToDelete(undefined);
   };
 
   return (
@@ -73,7 +80,7 @@ export default function Trips() {
               </Pressable>
               <Pressable
                 accessibilityRole="button"
-                onPress={() => void deleteTrip(item.id)}
+                onPress={() => setTripToDelete(item)}
                 style={({ pressed }) => [styles.actionButton, styles.deleteButton, pressed && styles.pressed]}
               >
                 <Ionicons name="trash-outline" size={16} color={colors.danger} />
@@ -82,6 +89,12 @@ export default function Trips() {
             </View>
           </View>
         )}
+      />
+      <ConfirmDialog
+        visible={tripToDelete !== undefined}
+        message={`Supprimer la sortie « ${tripToDelete?.name ?? ""} » ?`}
+        onConfirm={confirmDelete}
+        onCancel={() => setTripToDelete(undefined)}
       />
     </SafeAreaView>
   );

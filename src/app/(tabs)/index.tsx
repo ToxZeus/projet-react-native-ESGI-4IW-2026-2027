@@ -6,7 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import TripsBadge, { StatTile } from "@/components/TripsBadge";
 import StationCard from "@/components/StationCard";
 import StationFilterBar from "@/components/StationFilterBar";
-import StatusMessage from "@/components/StatusMessage";
+import StatusMessage, { ConfirmDialog } from "@/components/StatusMessage";
 import { colors, radius, shadow } from "@/components/theme";
 import { useStationFilters } from "@/hooks/useStationFilters";
 import { useStations } from "@/hooks/useStations";
@@ -37,6 +37,13 @@ export default function Index() {
       endDate: today,
     });
     setPlanError(message);
+  };
+
+  // La sortie n'est créée qu'après confirmation.
+  const [stationToPlan, setStationToPlan] = useState<Station>();
+  const confirmPlanTrip = () => {
+    if (stationToPlan) void planTrip(stationToPlan);
+    setStationToPlan(undefined);
   };
 
   const empty =
@@ -82,7 +89,13 @@ export default function Index() {
           </View>
         }
         ListEmptyComponent={empty}
-        renderItem={({ item }) => <StationCard station={item} onPlanTrip={planTrip} />}
+        renderItem={({ item }) => <StationCard station={item} onPlanTrip={setStationToPlan} />}
+      />
+      <ConfirmDialog
+        visible={stationToPlan !== undefined}
+        message={`Planifier une sortie à ${stationToPlan?.name ?? ""} pour aujourd'hui ?`}
+        onConfirm={confirmPlanTrip}
+        onCancel={() => setStationToPlan(undefined)}
       />
     </SafeAreaView>
   );

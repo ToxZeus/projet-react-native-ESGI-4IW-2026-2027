@@ -4,7 +4,7 @@ import { useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import CatchCard from "@/components/CatchCard";
-import StatusMessage from "@/components/StatusMessage";
+import StatusMessage, { ConfirmDialog } from "@/components/StatusMessage";
 import { colors, radius, shadow } from "@/components/theme";
 import { useCatches } from "@/hooks/useCatches";
 import type { Catch } from "@/models/catch";
@@ -17,6 +17,16 @@ export default function Catches() {
 
   const handleDelete = async (id: string) => {
     setDeleteError(await removeCatch(id));
+  };
+
+  // La suppression n'a lieu qu'après confirmation.
+  const [catchToDelete, setCatchToDelete] = useState<Catch>();
+  const askDelete = (id: string) => {
+    if (state.status === "success") setCatchToDelete(state.catches.find((item) => item.id === id));
+  };
+  const confirmDelete = () => {
+    if (catchToDelete) void handleDelete(catchToDelete.id);
+    setCatchToDelete(undefined);
   };
 
   const empty =
@@ -52,7 +62,13 @@ export default function Catches() {
           </View>
         }
         ListEmptyComponent={empty}
-        renderItem={({ item }) => <CatchCard item={item} onDelete={handleDelete} />}
+        renderItem={({ item }) => <CatchCard item={item} onDelete={askDelete} />}
+      />
+      <ConfirmDialog
+        visible={catchToDelete !== undefined}
+        message={`Supprimer la prise « ${catchToDelete?.species ?? ""}, ${catchToDelete?.lengthCm ?? ""} cm » ?`}
+        onConfirm={confirmDelete}
+        onCancel={() => setCatchToDelete(undefined)}
       />
     </SafeAreaView>
   );
