@@ -174,7 +174,7 @@ Vérifications : `npm test -- --watch=false`, `npx expo lint` et `npx tsc --noEm
 Nous avons utilisé des outils d'IA générative, dans le respect de la règle du sujet : chaque membre doit comprendre et savoir expliquer tout le code.
 
 - **Hugo CHICHKINE** : Claude Code, pour vérifier le projet par rapport au sujet et à la grille de notation, préparer le déploiement sur GitHub Pages (workflow GitHub Actions) et rédiger des parties du README.
-- **Johan LEDOUX** : à compléter (outils et tâches).
+- **Johan LEDOUX** : Gemini (Google Antigravity) et Codex, pour l’accompagnement au développement des fonctionnalités, la réflexion sur les choix d’architecture, la résolution de problèmes techniques, la génération des tests unitaires et la vérification du respect des consignes du sujet.
 - **Quentin BONHOURE** : à compléter (outils et tâches).
 
 ## Workflow Git
