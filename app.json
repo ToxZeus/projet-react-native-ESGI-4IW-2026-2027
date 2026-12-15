@@ -35,6 +35,7 @@
       ]
     ],
     "experiments": {
+      "baseUrl": "/projet-react-native-ESGI-4IW-2026-2027",
       "typedRoutes": true,
       "reactCompiler": true
     }
