@@ -1,6 +1,6 @@
 # Ça Mord
 
-Ça Mord est un carnet de pêche multiplateforme (mobile et web) qui aide les pêcheurs à choisir où aller et à garder une trace de leurs sorties. L'app propose un catalogue des stations de rivière françaises, avec les espèces de poissons observées, le niveau et la température de l'eau, grâce aux données publiques Hub'Eau. Chaque utilisateur y enregistre ses prises (photo, taille, position), ses coins de pêche et ses sorties planifiées.
+Ça Mord est un carnet de pêche multiplateforme (mobile et web) qui aide les pêcheurs à choisir où aller et à garder une trace de leurs sorties. L'app propose un catalogue des stations de rivière françaises, avec les espèces de poissons observées, grâce aux données publiques Hub'Eau. Chaque utilisateur y enregistre ses prises (espèce, taille, poids, lieu, position), ses coins de pêche et ses sorties planifiées.
 
 ## Version en ligne
 
@@ -30,11 +30,10 @@ Le site est publié sur GitHub Pages par le workflow `.github/workflows/deploy-w
 [Hub'Eau](https://hubeau.eaufrance.fr), la plateforme publique française des données sur l'eau. Elle est gratuite, sans clé et sans inscription.
 
 - **API principale (catalogue)** : Hub'Eau Poisson, état piscicole des rivières. [Documentation](https://hubeau.eaufrance.fr/page/api-poisson)
-- **API complémentaires (détail d'une station)** :
-  - Hydrométrie : [documentation](https://hubeau.eaufrance.fr/page/api-hydrometrie)
-  - Température des cours d'eau : [documentation](https://hubeau.eaufrance.fr/page/api-temperature-continu)
 
-Le catalogue appelle l'endpoint `https://hubeau.eaufrance.fr/api/v1/etat_piscicole/observations`, filtré sur les codes de taxon des espèces affichées (`code_alternatif_taxon`). L'API renvoie une ligne par poisson observé : le service les regroupe par station. Les endpoints d'hydrométrie et de température (détail d'une station) seront utilisés plus tard.
+Le catalogue et le détail d'une station appellent l'endpoint `https://hubeau.eaufrance.fr/api/v1/etat_piscicole/observations`, filtré sur les codes de taxon des espèces affichées (`code_alternatif_taxon`). L'API renvoie une ligne par poisson observé : le service les regroupe par station.
+
+Les API Hub'Eau d'[hydrométrie](https://hubeau.eaufrance.fr/page/api-hydrometrie) et de [température des cours d'eau](https://hubeau.eaufrance.fr/page/api-temperature-continu) ne sont pas utilisées dans cette version. Nous les avons testées : leurs stations ont d'autres codes que celles du catalogue, et les mesures de température sont rares et anciennes. Afficher le niveau ou la température d'une station obligerait à choisir une station voisine, parfois sur une autre rivière.
 
 ## Équipe
 
@@ -88,7 +87,7 @@ L'API utilisée est Hub'Eau (voir la section « API publique »).
 
 L'onglet **Sorties** (`src/app/(tabs)/trips.tsx`) utilise `useFocusEffect` d'Expo Router. Les onglets restent montés quand on les quitte : un `useEffect` ne se relance donc pas quand on revient sur l'écran, alors que `useFocusEffect` s'exécute à chaque fois que l'écran reprend le focus. Il sert à deux choses :
 
-- **Relancer l'écoute après une erreur.** Les sorties sont lues en temps réel avec `onSnapshot`, donc recharger à chaque affichage serait inutile. Mais quand une écoute Firestore échoue (réseau coupé, par exemple), elle est terminée et ne repart pas seule. Au retour sur l'onglet, si l'état est « erreur », on appelle `reload()` sans attendre que l'utilisateur appuie sur « Réessayer ». Le statut est lu dans une ref pour ne tester l'erreur qu'au moment de l'affichage : sinon une erreur persistante (règles refusées, par exemple) relancerait la lecture en boucle.
+- **Relancer l'écoute après une erreur.** Les sorties sont lues en temps réel avec `onSnapshot`, donc recharger à chaque affichage serait inutile. Mais quand une écoute Firestore échoue, elle est terminée et ne repart pas seule. Les causes citées par la documentation de Firebase sont un accès refusé par les règles de sécurité ou une requête invalide. Hors connexion, une écoute n'échoue pas : elle attend le retour du réseau et reprend seule. Au retour sur l'onglet, si l'état est « erreur », on appelle `reload()` sans attendre que l'utilisateur appuie sur « Réessayer ». Le statut est lu dans une ref pour ne tester l'erreur qu'au moment de l'affichage : sinon une erreur persistante (règles refusées, par exemple) relancerait la lecture en boucle.
 - **Nettoyer au départ de l'écran.** La fonction de nettoyage efface le message d'une suppression qui a échoué, pour qu'il ne reste pas affiché quand on revient sur l'onglet.
 
 ## Authentification
@@ -135,7 +134,7 @@ Lue en temps réel (`onSnapshot`).
 | `spotName`  | string    | de 1 à 100 caractères |
 | `latitude`  | number    | entre -90 et 90 |
 | `longitude` | number    | entre -180 et 180 |
-| `photoUri`  | string    | facultatif, 500 caractères au plus |
+| `photoUri`  | string    | facultatif, 500 caractères au plus ; prévu par le modèle et les règles, mais aucun écran ne le renseigne pour l'instant |
 
 ### `users/{uid}/trips` : les sorties planifiées
 
@@ -173,7 +172,7 @@ Vérifications : `npm test -- --watch=false`, `npx expo lint` et `npx tsc --noEm
 
 Nous avons utilisé des outils d'IA générative, dans le respect de la règle du sujet : chaque membre doit comprendre et savoir expliquer tout le code.
 
-- **Hugo CHICHKINE** : Claude Code, pour vérifier le projet par rapport au sujet et à la grille de notation, préparer le déploiement sur GitHub Pages (workflow GitHub Actions) et rédiger des parties du README.
+- **Hugo CHICHKINE** : Claude Code, pour vérifier le projet par rapport au sujet et à la grille de notation, préparer le déploiement sur GitHub Pages (workflow GitHub Actions), écrire le `useFocusEffect` de l'onglet Sorties avec son explication, rédiger des parties du README et préparer des fiches de révision pour la soutenance.
 - **Johan LEDOUX** : Gemini (Google Antigravity) et Codex, pour l’accompagnement au développement des fonctionnalités, la réflexion sur les choix d’architecture, la résolution de problèmes techniques, la génération des tests unitaires et la vérification du respect des consignes du sujet.
 - **Quentin BONHOURE** : à compléter (outils et tâches).
 
