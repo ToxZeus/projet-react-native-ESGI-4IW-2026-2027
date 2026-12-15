@@ -174,7 +174,7 @@ Nous avons utilisé des outils d'IA générative, dans le respect de la règle d
 
 - **Hugo CHICHKINE** : Claude Code, pour vérifier le projet par rapport au sujet et à la grille de notation, préparer le déploiement sur GitHub Pages (workflow GitHub Actions), écrire le `useFocusEffect` de l'onglet Sorties avec son explication, rédiger des parties du README et préparer des fiches de révision pour la soutenance.
 - **Johan LEDOUX** : Gemini (Google Antigravity) et Codex, pour l’accompagnement au développement des fonctionnalités, la réflexion sur les choix d’architecture, la résolution de problèmes techniques, la génération des tests unitaires et la vérification du respect des consignes du sujet.
-- **Quentin BONHOURE** : à compléter (outils et tâches).
+- **Quentin BONHOURE** : Gemini et Claude Code, pour l'aide à la réalisation et à l'ajustement de la partie visuelle, la résolution de problèmes rencontrés, la vérification de la complétude du projet, le contrôle de la cohérence globale et la vérification du bon passage des tests.
 
 ## Workflow Git
 
